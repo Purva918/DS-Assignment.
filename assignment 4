@@ -1,0 +1,106 @@
+4. Smart Customer Service & Call Management System
+
+#include <iostream>
+#include <queue>
+#include <stack>
+using namespace std;
+
+void menu(int level) {
+    if (level == 0) {
+        cout << "Thank you for calling!";
+        return;
+    }
+
+    int ch;
+    cout << "\n1.Account Enquiry";
+    cout << "\n2.Technical Support";
+    cout << "\n3.Speak to Agent";
+    cout << "\n0.Exit";
+    cout << "\nEnter choice: ";
+    cin >> ch;
+
+    if (ch == 0) {
+        menu(0);
+        return;
+    }
+
+    cout << "Option Selected: " << ch;
+    menu(level - 1);
+}
+
+int main() {
+    queue<string> calls;
+    priority_queue<pair<int,string>> urgent;
+    stack<string> history;
+
+    int ch;
+
+    do {
+        cout << "\n1.Add Normal Call";
+        cout << "\n2.Add Urgent Call";
+        cout << "\n3.Answer Call";
+        cout << "\n4.View History";
+        cout << "\n5.IVR Menu";
+        cout << "\n0.Exit";
+        cout << "\nEnter choice: ";
+        cin >> ch;
+
+        if (ch == 1) {
+            string name;
+            cout << "Customer Name: ";
+            cin >> name;
+            calls.push(name);
+        }
+
+        else if (ch == 2) {
+            string name;
+            int priority;
+
+            cout << "Customer Name: ";
+            cin >> name;
+            cout << "Priority: ";
+            cin >> priority;
+
+            urgent.push({priority, name});
+        }
+
+        else if (ch == 3) {
+            string name;
+
+            if (!urgent.empty()) {
+                name = urgent.top().second;
+                urgent.pop();
+            }
+            else if (!calls.empty()) {
+                name = calls.front();
+                calls.pop();
+            }
+            else {
+                cout << "No Calls Available!";
+                continue;
+            }
+
+            cout << "Call Resolved: " << name;
+            history.push(name);
+        }
+
+        else if (ch == 4) {
+            if (history.empty())
+                cout << "No History!";
+            else {
+                stack<string> temp = history;
+                while (!temp.empty()) {
+                    cout << "\n" << temp.top();
+                    temp.pop();
+                }
+            }
+        }
+
+        else if (ch == 5) {
+            menu(5);
+        }
+
+    } while (ch != 0);
+
+    return 0;
+}
