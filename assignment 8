@@ -1,0 +1,143 @@
+8. E-Commerce Product Catalog & Inventory System
+
+#include <iostream>
+#include <list>
+#include <vector>
+using namespace std;
+
+const int SIZE = 10;
+
+struct Product {
+    int id;
+    string name;
+    float price;
+};
+
+class Catalog {
+    list<Product> products;
+    vector<list<Product>> table;
+
+    int hashFunction(int id) {
+        return id % SIZE;
+    }
+
+public:
+    Catalog() : table(SIZE) {}
+
+    void addProduct(int id, string name, float price) {
+        for (auto p : products) {
+            if (p.id == id) {
+                cout << "Product ID Already Exists!";
+                return;
+            }
+        }
+
+        Product p = {id,name,price};
+
+        products.push_back(p);
+        table[hashFunction(id)].push_back(p);
+
+        cout << "Product Added!";
+    }
+
+    void updateProduct(int id, float price) {
+        for (auto &p : products) {
+            if (p.id == id) {
+                p.price = price;
+
+                for (auto &h : table[hashFunction(id)]) {
+                    if (h.id == id)
+                        h.price = price;
+                }
+
+                cout << "Product Updated!";
+                return;
+            }
+        }
+
+        cout << "Product Not Found!";
+    }
+
+    void removeProduct(int id) {
+        products.remove_if(
+            [id](Product p) {
+                return p.id == id;
+            });
+
+        table[hashFunction(id)].remove_if(
+            [id](Product p) {
+                return p.id == id;
+            });
+
+        cout << "Product Removed!";
+    }
+
+    void searchProduct(int id) {
+        for (auto p : table[hashFunction(id)]) {
+            if (p.id == id) {
+                cout << "\nID: " << p.id;
+                cout << "\nName: " << p.name;
+                cout << "\nPrice: " << p.price;
+                return;
+            }
+        }
+
+        cout << "Product Not Found!";
+    }
+
+    void display() {
+        for (auto p : products) {
+            cout << "\n" << p.id << " "
+                 << p.name << " " << p.price;
+        }
+    }
+};
+
+int main() {
+    Catalog c;
+    int ch, id;
+    string name;
+    float price;
+
+    do {
+        cout << "\n1.Add Product";
+        cout << "\n2.Update Product";
+        cout << "\n3.Remove Product";
+        cout << "\n4.Search Product";
+        cout << "\n5.Display Products";
+        cout << "\n0.Exit";
+        cout << "\nEnter choice: ";
+        cin >> ch;
+
+        if (ch == 1) {
+            cout << "Enter ID, Name and Price: ";
+            cin >> id >> name >> price;
+            c.addProduct(id,name,price);
+        }
+
+        else if (ch == 2) {
+            cout << "Enter ID and New Price: ";
+            cin >> id >> price;
+            c.updateProduct(id,price);
+        }
+
+        else if (ch == 3) {
+            cout << "Enter Product ID: ";
+            cin >> id;
+            c.removeProduct(id);
+        }
+
+        else if (ch == 4) {
+            cout << "Enter Product ID: ";
+            cin >> id;
+            c.searchProduct(id);
+        }
+
+        else if (ch == 5) {
+            c.display();
+        }
+
+    } while (ch != 0);
+
+    return 0;
+}
