@@ -1,0 +1,186 @@
+9. University Student Registration & Course Enrollment System
+
+#include <iostream>
+#include <list>
+#include <vector>
+using namespace std;
+
+const int SIZE = 10;
+
+struct Student {
+    int roll;
+    string name;
+    list<string> courses;
+};
+
+class University {
+    list<Student> students;
+    vector<list<pair<int,string>>> table;
+
+    int hashFunction(int roll) {
+        return roll % SIZE;
+    }
+
+public:
+    University() : table(SIZE) {}
+
+    void registerStudent(int roll, string name) {
+        for (auto s : students) {
+            if (s.roll == roll) {
+                cout << "Roll Number Already Exists!";
+                return;
+            }
+        }
+
+        students.push_back({roll,name,{}});
+        table[hashFunction(roll)].push_back({roll,name});
+
+        cout << "Student Registered!";
+    }
+
+    void updateStudent(int roll, string name) {
+        for (auto &s : students) {
+            if (s.roll == roll) {
+                s.name = name;
+
+                for (auto &h : table[hashFunction(roll)]) {
+                    if (h.first == roll)
+                        h.second = name;
+                }
+
+                cout << "Student Updated!";
+                return;
+            }
+        }
+
+        cout << "Student Not Found!";
+    }
+
+    void enrollCourse(int roll, string course) {
+        for (auto &s : students) {
+            if (s.roll == roll) {
+                s.courses.push_back(course);
+                cout << "Course Enrolled!";
+                return;
+            }
+        }
+
+        cout << "Student Not Found!";
+    }
+
+    void withdrawCourse(int roll, string course) {
+        for (auto &s : students) {
+            if (s.roll == roll) {
+                s.courses.remove(course);
+                cout << "Course Withdrawn!";
+                return;
+            }
+        }
+
+        cout << "Student Not Found!";
+    }
+
+    void removeStudent(int roll) {
+        students.remove_if(
+            [roll](Student s) {
+                return s.roll == roll;
+            });
+
+        table[hashFunction(roll)].remove_if(
+            [roll](pair<int,string> p) {
+                return p.first == roll;
+            });
+
+        cout << "Student Removed!";
+    }
+
+    void searchStudent(int roll) {
+        for (auto p : table[hashFunction(roll)]) {
+            if (p.first == roll) {
+                cout << "\nRoll Number: " << p.first;
+                cout << "\nName: " << p.second;
+                return;
+            }
+        }
+
+        cout << "Student Not Found!";
+    }
+
+    void display() {
+        for (auto s : students) {
+            cout << "\nRoll: " << s.roll;
+            cout << "\nName: " << s.name;
+            cout << "\nCourses: ";
+
+            if (s.courses.empty())
+                cout << "None";
+
+            for (auto c : s.courses)
+                cout << c << " ";
+
+            cout << "\n";
+        }
+    }
+};
+
+int main() {
+    University u;
+    int ch, roll;
+    string name, course;
+
+    do {
+        cout << "\n1.Register Student";
+        cout << "\n2.Update Student";
+        cout << "\n3.Enroll Course";
+        cout << "\n4.Withdraw Course";
+        cout << "\n5.Remove Student";
+        cout << "\n6.Search Student";
+        cout << "\n7.Display All";
+        cout << "\n0.Exit";
+        cout << "\nEnter choice: ";
+        cin >> ch;
+
+        if (ch == 1) {
+            cout << "Enter Roll Number and Name: ";
+            cin >> roll >> name;
+            u.registerStudent(roll,name);
+        }
+
+        else if (ch == 2) {
+            cout << "Enter Roll Number and New Name: ";
+            cin >> roll >> name;
+            u.updateStudent(roll,name);
+        }
+
+        else if (ch == 3) {
+            cout << "Enter Roll Number and Course: ";
+            cin >> roll >> course;
+            u.enrollCourse(roll,course);
+        }
+
+        else if (ch == 4) {
+            cout << "Enter Roll Number and Course: ";
+            cin >> roll >> course;
+            u.withdrawCourse(roll,course);
+        }
+
+        else if (ch == 5) {
+            cout << "Enter Roll Number: ";
+            cin >> roll;
+            u.removeStudent(roll);
+        }
+
+        else if (ch == 6) {
+            cout << "Enter Roll Number: ";
+            cin >> roll;
+            u.searchStudent(roll);
+        }
+
+        else if (ch == 7) {
+            u.display();
+        }
+
+    } while (ch != 0);
+
+    return 0;
+}
