@@ -1,0 +1,84 @@
+6. Bank Token Management System
+
+#include <iostream>
+#include <queue>
+#include <stack>
+using namespace std;
+
+struct Customer {
+    int token;
+    string name;
+};
+
+int main() {
+    queue<Customer> normal;
+    queue<Customer> priority;
+    stack<Customer> history;
+
+    int token = 1, ch;
+
+    do {
+        cout << "\n1.Generate Normal Token";
+        cout << "\n2.Generate Priority Token";
+        cout << "\n3.Serve Customer";
+        cout << "\n4.View Served History";
+        cout << "\n0.Exit";
+        cout << "\nEnter choice: ";
+        cin >> ch;
+
+        if (ch == 1 || ch == 2) {
+            Customer c;
+
+            c.token = token++;
+
+            cout << "Enter Customer Name: ";
+            cin >> c.name;
+
+            if (ch == 1)
+                normal.push(c);
+            else
+                priority.push(c);
+
+            cout << "Your Token Number: " << c.token;
+        }
+
+        else if (ch == 3) {
+            Customer c;
+
+            if (!priority.empty()) {
+                c = priority.front();
+                priority.pop();
+            }
+            else if (!normal.empty()) {
+                c = normal.front();
+                normal.pop();
+            }
+            else {
+                cout << "No Customers Waiting!";
+                continue;
+            }
+
+            cout << "\nServing Token: " << c.token;
+            cout << "\nCustomer Name: " << c.name;
+
+            history.push(c);
+        }
+
+        else if (ch == 4) {
+            if (history.empty())
+                cout << "No History!";
+            else {
+                stack<Customer> temp = history;
+
+                while (!temp.empty()) {
+                    cout << "\nToken: " << temp.top().token;
+                    cout << " Name: " << temp.top().name;
+                    temp.pop();
+                }
+            }
+        }
+
+    } while (ch != 0);
+
+    return 0;
+}
