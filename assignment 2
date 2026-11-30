@@ -1,0 +1,113 @@
+2. Student Performance & Ranking Management System
+
+#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+struct Student {
+    int roll;
+    string name, program;
+    float marks;
+};
+
+int main() {
+    vector<Student> s;
+    int ch, roll;
+
+    do {
+        cout << "\n1.Add Student\n2.Update Student";
+        cout << "\n3.Delete Student\n4.Search Student";
+        cout << "\n5.Sort by Roll Number\n6.Sort by Name";
+        cout << "\n7.Merit List\n8.Display All\n0.Exit";
+        cout << "\nEnter choice: ";
+        cin >> ch;
+
+        if (ch == 1) {
+            Student x;
+            cout << "Enter Roll Number: ";
+            cin >> x.roll;
+            cout << "Enter Name: ";
+            cin >> x.name;
+            cout << "Enter Program: ";
+            cin >> x.program;
+            cout << "Enter Marks: ";
+            cin >> x.marks;
+            s.push_back(x);
+        }
+
+        else if (ch == 2) {
+            cout << "Enter Roll Number: ";
+            cin >> roll;
+            bool found = false;
+
+            for (auto &x : s) {
+                if (x.roll == roll) {
+                    cout << "Enter New Name, Program, Marks: ";
+                    cin >> x.name >> x.program >> x.marks;
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) cout << "Student Not Found!";
+        }
+
+        else if (ch == 3) {
+            cout << "Enter Roll Number: ";
+            cin >> roll;
+
+            auto it = find_if(s.begin(), s.end(),
+                [roll](Student x) { return x.roll == roll; });
+
+            if (it != s.end()) {
+                s.erase(it);
+                cout << "Deleted Successfully!";
+            } else cout << "Student Not Found!";
+        }
+
+        else if (ch == 4) {
+            cout << "Enter Roll Number: ";
+            cin >> roll;
+            bool found = false;
+
+            for (auto x : s) {
+                if (x.roll == roll) {
+                    cout << x.roll << " " << x.name
+                         << " " << x.program << " " << x.marks;
+                    found = true;
+                }
+            }
+            if (!found) cout << "Student Not Found!";
+        }
+
+        else if (ch == 5) {
+            sort(s.begin(), s.end(),
+                [](Student a, Student b) {
+                    return a.roll < b.roll;
+                });
+        }
+
+        else if (ch == 6) {
+            sort(s.begin(), s.end(),
+                [](Student a, Student b) {
+                    return a.name < b.name;
+                });
+        }
+
+        else if (ch == 7) {
+            sort(s.begin(), s.end(),
+                [](Student a, Student b) {
+                    return a.marks > b.marks;
+                });
+        }
+
+        if (ch == 5 || ch == 6 || ch == 7 || ch == 8) {
+            for (auto x : s)
+                cout << "\n" << x.roll << " "
+                     << x.name << " " << x.marks;
+        }
+
+    } while (ch != 0);
+
+    return 0;
+}
