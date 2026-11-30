@@ -1,0 +1,131 @@
+7. Smart Hospital Patient Record Management System
+
+#include <iostream>
+#include <list>
+#include <vector>
+using namespace std;
+
+const int SIZE = 10;
+
+class PatientSystem {
+    list<pair<int,string>> patients;
+    vector<list<pair<int,string>>> table;
+
+    int hashFunction(int id) {
+        return id % SIZE;
+    }
+
+public:
+    PatientSystem() : table(SIZE) {}
+
+    void addPatient(int id, string name) {
+        for (auto p : patients) {
+            if (p.first == id) {
+                cout << "ID Already Exists!";
+                return;
+            }
+        }
+
+        patients.push_back({id,name});
+        table[hashFunction(id)].push_back({id,name});
+
+        cout << "Patient Registered!";
+    }
+
+    void updatePatient(int id, string name) {
+        for (auto &p : patients) {
+            if (p.first == id) {
+                p.second = name;
+
+                for (auto &h : table[hashFunction(id)]) {
+                    if (h.first == id)
+                        h.second = name;
+                }
+
+                cout << "Patient Updated!";
+                return;
+            }
+        }
+
+        cout << "Patient Not Found!";
+    }
+
+    void dischargePatient(int id) {
+        patients.remove_if(
+            [id](pair<int,string> p) {
+                return p.first == id;
+            });
+
+        table[hashFunction(id)].remove_if(
+            [id](pair<int,string> p) {
+                return p.first == id;
+            });
+
+        cout << "Discharge Completed!";
+    }
+
+    void searchPatient(int id) {
+        for (auto p : table[hashFunction(id)]) {
+            if (p.first == id) {
+                cout << "Patient ID: " << p.first;
+                cout << "\nName: " << p.second;
+                return;
+            }
+        }
+
+        cout << "Patient Not Found!";
+    }
+
+    void display() {
+        for (auto p : patients)
+            cout << "\n" << p.first << " " << p.second;
+    }
+};
+
+int main() {
+    PatientSystem p;
+    int ch, id;
+    string name;
+
+    do {
+        cout << "\n1.Register Patient";
+        cout << "\n2.Update Patient";
+        cout << "\n3.Discharge Patient";
+        cout << "\n4.Search Patient";
+        cout << "\n5.Display All";
+        cout << "\n0.Exit";
+        cout << "\nEnter choice: ";
+        cin >> ch;
+
+        if (ch == 1) {
+            cout << "Enter ID and Name: ";
+            cin >> id >> name;
+            p.addPatient(id,name);
+        }
+
+        else if (ch == 2) {
+            cout << "Enter ID and New Name: ";
+            cin >> id >> name;
+            p.updatePatient(id,name);
+        }
+
+        else if (ch == 3) {
+            cout << "Enter Patient ID: ";
+            cin >> id;
+            p.dischargePatient(id);
+        }
+
+        else if (ch == 4) {
+            cout << "Enter Patient ID: ";
+            cin >> id;
+            p.searchPatient(id);
+        }
+
+        else if (ch == 5) {
+            p.display();
+        }
+
+    } while (ch != 0);
+
+    return 0;
+}
