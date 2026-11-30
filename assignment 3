@@ -1,0 +1,126 @@
+3. Smart Grocery Inventory Management System
+
+#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+struct Product {
+    int id, quantity;
+    string name, category, expiry;
+    float price;
+};
+
+int main() {
+    vector<Product> p;
+    int ch, id;
+
+    do {
+        cout << "\n1.Add Product\n2.Update Product";
+        cout << "\n3.Delete Product\n4.Search by ID";
+        cout << "\n5.Search by Name\n6.Sort by Price";
+        cout << "\n7.Sort by Quantity\n8.Sort by Expiry";
+        cout << "\n9.Display All\n0.Exit";
+        cout << "\nEnter choice: ";
+        cin >> ch;
+
+        if (ch == 1) {
+            Product x;
+            cout << "Enter ID: ";
+            cin >> x.id;
+            cout << "Enter Name: ";
+            cin >> x.name;
+            cout << "Enter Category: ";
+            cin >> x.category;
+            cout << "Enter Price: ";
+            cin >> x.price;
+            cout << "Enter Quantity: ";
+            cin >> x.quantity;
+            cout << "Enter Expiry (YYYY-MM-DD): ";
+            cin >> x.expiry;
+            p.push_back(x);
+        }
+
+        else if (ch == 2) {
+            cout << "Enter Product ID: ";
+            cin >> id;
+            bool found = false;
+
+            for (auto &x : p) {
+                if (x.id == id) {
+                    cout << "Enter New Price and Quantity: ";
+                    cin >> x.price >> x.quantity;
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) cout << "Product Not Found!";
+        }
+
+        else if (ch == 3) {
+            cout << "Enter Product ID: ";
+            cin >> id;
+
+            auto it = find_if(p.begin(), p.end(),
+                [id](Product x) { return x.id == id; });
+
+            if (it != p.end()) {
+                p.erase(it);
+                cout << "Product Deleted!";
+            } else cout << "Product Not Found!";
+        }
+
+        else if (ch == 4 || ch == 5) {
+            string name;
+            if (ch == 4) {
+                cout << "Enter ID: ";
+                cin >> id;
+            } else {
+                cout << "Enter Name: ";
+                cin >> name;
+            }
+
+            bool found = false;
+            for (auto x : p) {
+                if ((ch == 4 && x.id == id) ||
+                    (ch == 5 && x.name == name)) {
+                    cout << x.id << " " << x.name
+                         << " " << x.price << " " << x.quantity;
+                    found = true;
+                }
+            }
+            if (!found) cout << "Product Not Found!";
+        }
+
+        else if (ch == 6) {
+            sort(p.begin(), p.end(),
+                [](Product a, Product b) {
+                    return a.price < b.price;
+                });
+        }
+
+        else if (ch == 7) {
+            sort(p.begin(), p.end(),
+                [](Product a, Product b) {
+                    return a.quantity < b.quantity;
+                });
+        }
+
+        else if (ch == 8) {
+            sort(p.begin(), p.end(),
+                [](Product a, Product b) {
+                    return a.expiry < b.expiry;
+                });
+        }
+
+        if (ch >= 6 && ch <= 8 || ch == 9) {
+            for (auto x : p)
+                cout << "\n" << x.id << " " << x.name
+                     << " " << x.price << " " << x.quantity
+                     << " " << x.expiry;
+        }
+
+    } while (ch != 0);
+
+    return 0;
+}
