@@ -1,0 +1,386 @@
+10. Smart File and Folder Management System – C++
+
+#include <iostream>
+#include <vector>
+#include <queue>
+#include <string>
+using namespace std;
+
+// Tree Node
+struct Node {
+    string name;
+    bool isFolder;
+    vector<Node*> children;
+
+    Node(string n, bool f) {
+        name = n;
+        isFolder = f;
+    }
+};
+
+// BST Node
+struct BSTNode {
+    string name;
+    BSTNode *left, *right;
+
+    BSTNode(string n) {
+        name = n;
+        left = right = NULL;
+    }
+};
+
+// Binary Search Tree
+class BST {
+public:
+    BSTNode* root = NULL;
+
+    BSTNode* insert(BSTNode* r, string name) {
+        if (r == NULL)
+            return new BSTNode(name);
+
+        if (name < r->name)
+            r->left = insert(r->left, name);
+        else if (name > r->name)
+            r->right = insert(r->right, name);
+
+        return r;
+    }
+
+    BSTNode* search(BSTNode* r, string name) {
+        if (r == NULL || r->name == name)
+            return r;
+
+        if (name < r->name)
+            return search(r->left, name);
+
+        return search(r->right, name);
+    }
+
+    BSTNode* minValue(BSTNode* r) {
+        while (r->left != NULL)
+            r = r->left;
+        return r;
+    }
+
+    BSTNode* deleteFile(BSTNode* r, string name) {
+        if (r == NULL)
+            return NULL;
+
+        if (name < r->name)
+            r->left = deleteFile(r->left, name);
+
+        else if (name > r->name)
+            r->right = deleteFile(r->right, name);
+
+        else {
+            if (r->left == NULL) {
+                BSTNode* temp = r->right;
+                delete r;
+                return temp;
+            }
+
+            if (r->right == NULL) {
+                BSTNode* temp = r->left;
+                delete r;
+                return temp;
+            }
+
+            BSTNode* temp = minValue(r->right);
+            r->name = temp->name;
+            r->right = deleteFile(r->right, temp->name);
+        }
+
+        return r;
+    }
+
+    void display(BSTNode* r) {
+        if (r == NULL)
+            return;
+
+        display(r->left);
+        cout << r->name << " ";
+        display(r->right);
+    }
+};
+
+// Find Folder
+Node* findFolder(Node* root, string name) {
+    if (root == NULL)
+        return NULL;
+
+    if (root->name == name && root->isFolder)
+        return root;
+
+    for (Node* c : root->children) {
+        Node* result = findFolder(c, name);
+
+        if (result != NULL)
+            return result;
+    }
+
+    return NULL;
+}
+
+// Check Duplicate Name
+bool exists(Node* root, string name) {
+    if (root == NULL)
+        return false;
+
+    if (root->name == name)
+        return true;
+
+    for (Node* c : root->children) {
+        if (exists(c, name))
+            return true;
+    }
+
+    return false;
+}
+
+// Remove files from BST when deleting directory
+void removeRecords(Node* root, BST &bst) {
+    if (root == NULL)
+        return;
+
+    if (!root->isFolder)
+        bst.root = bst.deleteFile(bst.root, root->name);
+
+    for (Node* c : root->children)
+        removeRecords(c, bst);
+}
+
+// Delete Tree Node and its children
+void freeTree(Node* root) {
+    if (root == NULL)
+        return;
+
+    for (Node* c : root->children)
+        freeTree(c);
+
+    delete root;
+}
+
+// Delete File or Folder
+bool deleteNode(Node* root, string name, BST &bst) {
+    if (root == NULL)
+        return false;
+
+    for (int i = 0; i < root->children.size(); i++) {
+        Node* c = root->children[i];
+
+        if (c->name == name) {
+            removeRecords(c, bst);
+            freeTree(c);
+            root->children.erase(root->children.begin() + i);
+            return true;
+        }
+
+        if (deleteNode(c, name, bst))
+            return true;
+    }
+
+    return false;
+}
+
+// Preorder Traversal
+void preorder(Node* root) {
+    if (root == NULL)
+        return;
+
+    cout << root->name << " ";
+
+    for (Node* c : root->children)
+        preorder(c);
+}
+
+// Inorder Traversal for General Tree
+void inorder(Node* root) {
+    if (root == NULL)
+        return;
+
+    if (!root->children.empty())
+        inorder(root->children[0]);
+
+    cout << root->name << " ";
+
+    for (int i = 1; i < root->children.size(); i++)
+        inorder(root->children[i]);
+}
+
+// Postorder Traversal
+void postorder(Node* root) {
+    if (root == NULL)
+        return;
+
+    for (Node* c : root->children)
+        postorder(c);
+
+    cout << root->name << " ";
+}
+
+// Level Order Traversal
+void levelOrder(Node* root) {
+    if (root == NULL)
+        return;
+
+    queue<Node*> q;
+    q.push(root);
+
+    while (!q.empty()) {
+        Node* temp = q.front();
+        q.pop();
+
+        cout << temp->name << " ";
+
+        for (Node* c : temp->children)
+            q.push(c);
+    }
+}
+
+// Main Function
+int main() {
+    Node* root = new Node("Root", true);
+
+    BST bst;
+
+    // Binary Max Heap
+    priority_queue<pair<int,string>> heap;
+
+    int ch;
+
+    do {
+        cout << "\n\n--- FILE AND FOLDER MANAGEMENT ---";
+        cout << "\n1. Create Folder";
+        cout << "\n2. Create File";
+        cout << "\n3. Delete File/Folder";
+        cout << "\n4. Search File";
+        cout << "\n5. Display Directory";
+        cout << "\n6. Preorder";
+        cout << "\n7. Inorder";
+        cout << "\n8. Postorder";
+        cout << "\n9. Level Order";
+        cout << "\n10. Display BST";
+        cout << "\n11. Add Priority Task";
+        cout << "\n12. Execute Priority Task";
+        cout << "\n0. Exit";
+
+        cout << "\nEnter Choice: ";
+        cin >> ch;
+
+        string name, parent;
+
+        switch (ch) {
+
+        case 1:
+        case 2: {
+            cout << "Enter Name: ";
+            cin >> name;
+
+            cout << "Enter Parent Folder: ";
+            cin >> parent;
+
+            Node* folder = findFolder(root, parent);
+
+            if (folder == NULL)
+                cout << "Folder Not Found!";
+
+            else if (exists(root, name))
+                cout << "Name Already Exists!";
+
+            else {
+                Node* newNode = new Node(name, ch == 1);
+                folder->children.push_back(newNode);
+
+                if (ch == 2)
+                    bst.root = bst.insert(bst.root, name);
+
+                cout << "Created Successfully!";
+            }
+            break;
+        }
+
+        case 3:
+            cout << "Enter Name to Delete: ";
+            cin >> name;
+
+            if (deleteNode(root, name, bst))
+                cout << "Deleted Successfully!";
+            else
+                cout << "Not Found!";
+            break;
+
+        case 4:
+            cout << "Enter File Name: ";
+            cin >> name;
+
+            if (bst.search(bst.root, name))
+                cout << "File Found!";
+            else
+                cout << "File Not Found!";
+            break;
+
+        case 5:
+        case 6:
+            cout << "\nPreorder: ";
+            preorder(root);
+            break;
+
+        case 7:
+            cout << "\nInorder: ";
+            inorder(root);
+            break;
+
+        case 8:
+            cout << "\nPostorder: ";
+            postorder(root);
+            break;
+
+        case 9:
+            cout << "\nLevel Order: ";
+            levelOrder(root);
+            break;
+
+        case 10:
+            cout << "\nBST Files: ";
+            bst.display(bst.root);
+            break;
+
+        case 11: {
+            int priority;
+
+            cout << "Enter Task Name: ";
+            cin >> name;
+
+            cout << "Enter Priority: ";
+            cin >> priority;
+
+            heap.push({priority, name});
+
+            cout << "Task Added!";
+            break;
+        }
+
+        case 12:
+            if (!heap.empty()) {
+                cout << "Executing Task: "
+                     << heap.top().second;
+                heap.pop();
+            }
+            else
+                cout << "No Pending Tasks!";
+            break;
+
+        case 0:
+            cout << "Program Exited!";
+            break;
+
+        default:
+            cout << "Invalid Choice!";
+        }
+
+    } while (ch != 0);
+
+    freeTree(root);
+
+    return 0;
+}
