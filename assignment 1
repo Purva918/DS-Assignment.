@@ -1,0 +1,89 @@
+1. Smart Library Book Management System
+#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+struct Book {
+    int id;
+    string title, department;
+};
+
+int main() {
+    vector<Book> books;
+    int ch, id;
+
+    do {
+        cout << "\n1.Add Book\n2.Delete Book\n3.Search Book";
+        cout << "\n4.Sort Books\n5.Display Books\n6.Department Wise\n0.Exit";
+        cout << "\nEnter choice: ";
+        cin >> ch;
+
+        if (ch == 1) {
+            Book b;
+            cout << "Enter ID: ";
+            cin >> b.id;
+            cout << "Enter Title: ";
+            cin >> b.title;
+            cout << "Enter Department: ";
+            cin >> b.department;
+            books.push_back(b);
+            cout << "Book Added Successfully!";
+        }
+
+        else if (ch == 2) {
+            cout << "Enter Book ID: ";
+            cin >> id;
+
+            auto it = find_if(books.begin(), books.end(),
+                [id](Book b) { return b.id == id; });
+
+            if (it != books.end()) {
+                books.erase(it);
+                cout << "Book Deleted!";
+            } else cout << "Book Not Found!";
+        }
+
+        else if (ch == 3) {
+            cout << "Enter Book ID: ";
+            cin >> id;
+            bool found = false;
+
+            for (auto b : books) {
+                if (b.id == id) {
+                    cout << b.id << " " << b.title
+                         << " " << b.department;
+                    found = true;
+                }
+            }
+            if (!found) cout << "Book Not Found!";
+        }
+
+        else if (ch == 4) {
+            sort(books.begin(), books.end(),
+                [](Book a, Book b) {
+                    return a.id < b.id;
+                });
+            cout << "Books Sorted!";
+        }
+
+        else if (ch == 5) {
+            for (auto b : books)
+                cout << "\n" << b.id << " "
+                     << b.title << " " << b.department;
+        }
+
+        else if (ch == 6) {
+            string dept;
+            cout << "Enter Department: ";
+            cin >> dept;
+
+            for (auto b : books)
+                if (b.department == dept)
+                    cout << "\n" << b.id << " " << b.title;
+        }
+
+    } while (ch != 0);
+
+    return 0;
+}
