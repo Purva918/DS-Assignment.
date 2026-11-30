@@ -1,0 +1,108 @@
+5. Smart Restaurant Order Management System
+
+#include <iostream>
+#include <queue>
+#include <stack>
+using namespace std;
+
+void menu(int level) {
+    if (level == 0)
+        return;
+
+    int ch;
+
+    cout << "\n1.View Food Menu";
+    cout << "\n2.Place Order";
+    cout << "\n3.Ask for Help";
+    cout << "\n0.Back";
+    cout << "\nEnter choice: ";
+    cin >> ch;
+
+    if (ch == 1)
+        cout << "Pizza, Burger, Sandwich";
+
+    else if (ch == 2)
+        cout << "Place your order with staff.";
+
+    else if (ch == 3)
+        cout << "Staff will assist you.";
+
+    if (ch != 0)
+        menu(level - 1);
+}
+
+int main() {
+    queue<string> orders;
+    priority_queue<pair<int,string>> vip;
+    stack<string> cancelled;
+
+    int ch;
+
+    do {
+        cout << "\n1.Add Regular Order";
+        cout << "\n2.Add VIP Order";
+        cout << "\n3.Process Order";
+        cout << "\n4.Cancel Latest Regular Order";
+        cout << "\n5.View Cancelled Orders";
+        cout << "\n6.Customer Menu";
+        cout << "\n0.Exit";
+        cout << "\nEnter choice: ";
+        cin >> ch;
+
+        if (ch == 1) {
+            string order;
+            cout << "Enter Order: ";
+            cin >> order;
+            orders.push(order);
+        }
+
+        else if (ch == 2) {
+            string order;
+            int priority;
+
+            cout << "Enter VIP Order: ";
+            cin >> order;
+            cout << "Enter Priority: ";
+            cin >> priority;
+
+            vip.push({priority, order});
+        }
+
+        else if (ch == 3) {
+            if (!vip.empty()) {
+                cout << "VIP Order: " << vip.top().second;
+                vip.pop();
+            }
+            else if (!orders.empty()) {
+                cout << "Regular Order: " << orders.front();
+                orders.pop();
+            }
+            else {
+                cout << "No Orders Available!";
+            }
+        }
+
+        else if (ch == 4) {
+            if (!orders.empty()) {
+                string x = orders.back();
+                orders.pop();
+                cancelled.push(x);
+                cout << "Order Cancelled: " << x;
+            }
+            else cout << "No Regular Orders!";
+        }
+
+        else if (ch == 5) {
+            if (!cancelled.empty())
+                cout << "Latest Cancelled: " << cancelled.top();
+            else cout << "No Cancelled Orders!";
+        }
+
+        else if (ch == 6) {
+            menu(5);
+        }
+
+    } while (ch != 0);
+
+    return 0;
+}
