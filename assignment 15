@@ -1,0 +1,190 @@
+
+#include <iostream>
+#include <vector>
+#include <queue>
+#include <algorithm>
+using namespace std;
+
+struct Edge {
+    int u, v, w;
+};
+
+vector<string> location;
+vector<vector<pair<int,int>>> adj;
+vector<Edge> edges;
+
+void BFS(int s) {
+    vector<bool> vis(location.size(), false);
+    queue<int> q;
+
+    q.push(s);
+    vis[s] = true;
+
+    cout << "Reachable Locations: ";
+
+    while (!q.empty()) {
+        int u = q.front();
+        q.pop();
+
+        cout << location[u] << " ";
+
+        for (auto x : adj[u]) {
+            if (!vis[x.first]) {
+                vis[x.first] = true;
+                q.push(x.first);
+            }
+        }
+    }
+    cout << endl;
+}
+
+void DFS(int u, vector<bool>& vis) {
+    vis[u] = true;
+    cout << location[u] << " ";
+
+    for (auto x : adj[u])
+        if (!vis[x.first])
+            DFS(x.first, vis);
+}
+
+void shortestPath(int s) {
+    int n = location.size();
+    vector<int> dist(n, 999999);
+
+    priority_queue<pair<int,int>,
+        vector<pair<int,int>>,
+        greater<pair<int,int>>> pq;
+
+    dist[s] = 0;
+    pq.push({0, s});
+
+    while (!pq.empty()) {
+        int u = pq.top().second;
+        pq.pop();
+
+        for (auto x : adj[u]) {
+            int v = x.first;
+            int w = x.second;
+
+            if (dist[u] + w < dist[v]) {
+                dist[v] = dist[u] + w;
+                pq.push({dist[v], v});
+            }
+        }
+    }
+
+    cout << "Shortest Delivery Routes:\n";
+    for (int i = 0; i < n; i++) {
+        cout << location[i] << " : ";
+        if (dist[i] == 999999)
+            cout << "Unreachable";
+        else
+            cout << dist[i];
+        cout << endl;
+    }
+}
+
+void minimumCost() {
+    int n = location.size();
+    vector<int> p(n);
+
+    for (int i = 0; i < n; i++) p[i] = i;
+
+    sort(edges.begin(), edges.end(),
+         [](Edge a, Edge b) {
+             return a.w < b.w;
+         });
+
+    int total = 0, count = 0;
+
+    cout << "Minimum Cost Delivery Network:\n";
+
+    for (auto e : edges) {
+        int a = e.u, b = e.v;
+
+        while (p[a] != a) a = p[a];
+        while (p[b] != b) b = p[b];
+
+        if (a != b) {
+            p[a] = b;
+            total += e.w;
+            count++;
+
+            cout << location[e.u] << " - "
+                 << location[e.v] << " : " << e.w << endl;
+        }
+    }
+
+    if (count != n - 1)
+        cout << "All locations cannot be connected\n";
+    else
+        cout << "Total Minimum Cost: " << total << endl;
+}
+
+int main() {
+    int n, m;
+
+    cout << "Enter number of delivery locations: ";
+    cin >> n;
+
+    location.resize(n);
+    adj.resize(n);
+
+    cout << "Enter location names:\n";
+    for (int i = 0; i < n; i++)
+        cin >> location[i];
+
+    cout << "Enter number of roads: ";
+    cin >> m;
+
+    cout << "Enter connections (u v cost):\n";
+
+    for (int i = 0; i < m; i++) {
+        int u, v, w;
+        cin >> u >> v >> w;
+
+        adj[u].push_back({v, w});
+        adj[v].push_back({u, w});
+
+        edges.push_back({u, v, w});
+    }
+
+    int ch, s;
+
+    do {
+        cout << "\n1.BFS\n2.DFS\n3.Shortest Delivery Route";
+        cout << "\n4.Minimum Cost Network\n0.Exit\n";
+        cout << "Enter choice: ";
+        cin >> ch;
+
+        switch (ch) {
+        case 1:
+            cout << "Enter starting location index: ";
+            cin >> s;
+            BFS(s);
+            break;
+
+        case 2: {
+            cout << "Enter starting location index: ";
+            cin >> s;
+            vector<bool> vis(n, false);
+            cout << "DFS: ";
+            DFS(s, vis);
+            cout << endl;
+            break;
+        }
+
+        case 3:
+            cout << "Enter source location index: ";
+            cin >> s;
+            shortestPath(s);
+            break;
+
+        case 4:
+            minimumCost();
+            break;
+        }
+    } while (ch != 0);
+
+    return 0;
+}
