@@ -1,0 +1,175 @@
+#include <iostream>
+#include <queue>
+#include <algorithm>
+using namespace std;
+
+struct Candidate {
+    int id, skill, interview;
+    string name;
+    Candidate *left, *right;
+};
+
+Candidate* insert(Candidate* root, int id, string name,
+                   int skill, int interview) {
+    if (!root) {
+        Candidate* n = new Candidate{id, skill, interview,
+                                     name, NULL, NULL};
+        return n;
+    }
+    if (id < root->id)
+        root->left = insert(root->left, id, name, skill, interview);
+    else if (id > root->id)
+        root->right = insert(root->right, id, name, skill, interview);
+    else
+        cout << "ID already exists\n";
+    return root;
+}
+
+void inorder(Candidate* root) {
+    if (!root) return;
+    inorder(root->left);
+    cout << root->id << " " << root->name << " "
+         << root->skill << " " << root->interview << endl;
+    inorder(root->right);
+}
+
+void preorder(Candidate* root) {
+    if (!root) return;
+    cout << root->id << " " << root->name << endl;
+    preorder(root->left);
+    preorder(root->right);
+}
+
+void postorder(Candidate* root) {
+    if (!root) return;
+    postorder(root->left);
+    postorder(root->right);
+    cout << root->id << " " << root->name << endl;
+}
+
+Candidate* search(Candidate* root, int id) {
+    if (!root || root->id == id) return root;
+    if (id < root->id) return search(root->left, id);
+    return search(root->right, id);
+}
+
+Candidate* findMin(Candidate* root) {
+    while (root && root->left)
+        root = root->left;
+    return root;
+}
+
+Candidate* removeCandidate(Candidate* root, int id) {
+    if (!root) return NULL;
+
+    if (id < root->id)
+        root->left = removeCandidate(root->left, id);
+    else if (id > root->id)
+        root->right = removeCandidate(root->right, id);
+    else {
+        if (!root->left) return root->right;
+        if (!root->right) return root->left;
+
+        Candidate* temp = findMin(root->right);
+        root->id = temp->id;
+        root->name = temp->name;
+        root->skill = temp->skill;
+        root->interview = temp->interview;
+        root->right = removeCandidate(root->right, temp->id);
+    }
+    return root;
+}
+
+int main() {
+    Candidate* root = NULL;
+    priority_queue<pair<int,string>> ranking;
+
+    int choice, id, skill, interview;
+    string name;
+
+    do {
+        cout << "\n1.Add Candidate\n2.Search Candidate";
+        cout << "\n3.Remove Candidate\n4.Inorder";
+        cout << "\n5.Preorder\n6.Postorder";
+        cout << "\n7.Level Order\n8.Rank Candidates\n0.Exit";
+        cout << "\nEnter choice: ";
+        cin >> choice;
+
+        switch (choice) {
+        case 1:
+            cout << "Enter ID, Name, Skill Score, Interview Score: ";
+            cin >> id >> name >> skill >> interview;
+            root = insert(root, id, name, skill, interview);
+            break;
+
+        case 2:
+            cout << "Enter ID: ";
+            cin >> id;
+            {
+                Candidate* p = search(root, id);
+                if (p)
+                    cout << "Found: " << p->name << endl;
+                else
+                    cout << "Candidate not found\n";
+            }
+            break;
+
+        case 3:
+            cout << "Enter ID: ";
+            cin >> id;
+            root = removeCandidate(root, id);
+            cout << "Delete operation completed\n";
+            break;
+
+        case 4:
+            inorder(root);
+            break;
+
+        case 5:
+            preorder(root);
+            break;
+
+        case 6:
+            postorder(root);
+            break;
+
+        case 7:
+            if (root) {
+                queue<Candidate*> q;
+                q.push(root);
+                while (!q.empty()) {
+                    Candidate* p = q.front();
+                    q.pop();
+                    cout << p->id << " " << p->name << endl;
+                    if (p->left) q.push(p->left);
+                    if (p->right) q.push(p->right);
+                }
+            }
+            break;
+
+        case 8:
+            ranking = priority_queue<pair<int,string>>();
+            {
+                // Collect all candidates using a traversal
+                queue<Candidate*> q;
+                if (root) q.push(root);
+                while (!q.empty()) {
+                    Candidate* p = q.front();
+                    q.pop();
+                    int total = p->skill + p->interview;
+                    ranking.push({total, p->name});
+                    if (p->left) q.push(p->left);
+                    if (p->right) q.push(p->right);
+                }
+                while (!ranking.empty()) {
+                    cout << ranking.top().second << " Score: "
+                         << ranking.top().first << endl;
+                    ranking.pop();
+                }
+            }
+            break;
+        }
+    } while (choice != 0);
+
+    return 0;
+}
