@@ -1,0 +1,140 @@
+
+#include <iostream>
+#include <queue>
+#include <functional>
+using namespace std;
+
+struct Product {
+    int id, quantity;
+    string name;
+    Product *left, *right;
+};
+
+Product* insert(Product* root, int id, string name, int qty) {
+    if (!root)
+        return new Product{id, qty, name, NULL, NULL};
+
+    if (id < root->id)
+        root->left = insert(root->left, id, name, qty);
+    else if (id > root->id)
+        root->right = insert(root->right, id, name, qty);
+
+    return root;
+}
+
+void inorder(Product* root) {
+    if (!root) return;
+    inorder(root->left);
+    cout << root->id << " " << root->name
+         << " Quantity: " << root->quantity << endl;
+    inorder(root->right);
+}
+
+void preorder(Product* root) {
+    if (!root) return;
+    cout << root->id << " " << root->name << endl;
+    preorder(root->left);
+    preorder(root->right);
+}
+
+void postorder(Product* root) {
+    if (!root) return;
+    postorder(root->left);
+    postorder(root->right);
+    cout << root->id << " " << root->name << endl;
+}
+
+Product* search(Product* root, int id) {
+    if (!root || root->id == id) return root;
+    if (id < root->id) return search(root->left, id);
+    return search(root->right, id);
+}
+
+int main() {
+    Product* root = NULL;
+    priority_queue<pair<int,string>,
+        vector<pair<int,string>>,
+        greater<pair<int,string>>> restock;
+
+    int choice, id, qty;
+    string name;
+
+    do {
+        cout << "\n1.Add Product\n2.Search Product";
+        cout << "\n3.Inorder\n4.Preorder\n5.Postorder";
+        cout << "\n6.Level Order\n7.Urgent Restocking";
+        cout << "\n0.Exit\nEnter choice: ";
+        cin >> choice;
+
+        switch (choice) {
+        case 1:
+            cout << "Enter Product ID, Name and Quantity: ";
+            cin >> id >> name >> qty;
+            root = insert(root, id, name, qty);
+            break;
+
+        case 2:
+            cout << "Enter Product ID: ";
+            cin >> id;
+            {
+                Product* p = search(root, id);
+                if (p)
+                    cout << "Product Found: " << p->name
+                         << " Quantity: " << p->quantity << endl;
+                else
+                    cout << "Product Not Found\n";
+            }
+            break;
+
+        case 3:
+            inorder(root);
+            break;
+
+        case 4:
+            preorder(root);
+            break;
+
+        case 5:
+            postorder(root);
+            break;
+
+        case 6:
+            if (root) {
+                queue<Product*> q;
+                q.push(root);
+                while (!q.empty()) {
+                    Product* p = q.front();
+                    q.pop();
+                    cout << p->id << " " << p->name << endl;
+                    if (p->left) q.push(p->left);
+                    if (p->right) q.push(p->right);
+                }
+            }
+            break;
+
+        case 7:
+            restock = {};
+            {
+                queue<Product*> q;
+                if (root) q.push(root);
+                while (!q.empty()) {
+                    Product* p = q.front();
+                    q.pop();
+                    restock.push({p->quantity, p->name});
+                    if (p->left) q.push(p->left);
+                    if (p->right) q.push(p->right);
+                }
+
+                cout << "Restocking Priority:\n";
+                while (!restock.empty()) {
+                    cout << restock.top().second
+                         << " Quantity: " << restock.top().first << endl;
+                    restock.pop();
+                }
+            }
+            break;
+        }
+    } while (choice != 0);
+
+    return 0;
+}
