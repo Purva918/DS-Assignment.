@@ -1,0 +1,206 @@
+
+#include <iostream>
+#include <vector>
+#include <queue>
+#include <algorithm>
+using namespace std;
+
+struct Edge {
+    int u, v, w;
+};
+
+vector<vector<pair<int,int>>> adj;
+vector<string> airport;
+vector<Edge> edges;
+
+void BFS(int s) {
+    vector<bool> vis(airport.size(), false);
+    queue<int> q;
+    q.push(s);
+    vis[s] = true;
+
+    cout << "Connected Airports: ";
+    while (!q.empty()) {
+        int u = q.front();
+        q.pop();
+        cout << airport[u] << " ";
+
+        for (auto x : adj[u]) {
+            if (!vis[x.first]) {
+                vis[x.first] = true;
+                q.push(x.first);
+            }
+        }
+    }
+    cout << endl;
+}
+
+void DFS(int u, vector<bool>& vis) {
+    vis[u] = true;
+    cout << airport[u] << " ";
+
+    for (auto x : adj[u])
+        if (!vis[x.first])
+            DFS(x.first, vis);
+}
+
+void dijkstra(int s) {
+    int n = airport.size();
+    vector<int> dist(n, 999999);
+
+    priority_queue<pair<int,int>,
+        vector<pair<int,int>>,
+        greater<pair<int,int>>> pq;
+
+    dist[s] = 0;
+    pq.push({0, s});
+
+    while (!pq.empty()) {
+        int u = pq.top().second;
+        pq.pop();
+
+        for (auto x : adj[u]) {
+            int v = x.first, w = x.second;
+
+            if (dist[u] + w < dist[v]) {
+                dist[v] = dist[u] + w;
+                pq.push({dist[v], v});
+            }
+        }
+    }
+
+    cout << "Shortest Flight Routes:\n";
+    for (int i = 0; i < n; i++)
+        cout << airport[i] << " : " << dist[i] << endl;
+}
+
+void prim() {
+    int n = airport.size();
+    vector<bool> vis(n, false);
+
+    priority_queue<pair<int,int>,
+        vector<pair<int,int>>,
+        greater<pair<int,int>>> pq;
+
+    pq.push({0, 0});
+    int total = 0, count = 0;
+
+    while (!pq.empty()) {
+        int w = pq.top().first;
+        int u = pq.top().second;
+        pq.pop();
+
+        if (vis[u]) continue;
+
+        vis[u] = true;
+        total += w;
+        count++;
+
+        for (auto x : adj[u])
+            if (!vis[x.first])
+                pq.push({x.second, x.first});
+    }
+
+    if (count != n)
+        cout << "Network is disconnected\n";
+    else
+        cout << "Minimum Flight Network Cost: " << total << endl;
+}
+
+void kruskal() {
+    int n = airport.size();
+    vector<int> p(n);
+
+    for (int i = 0; i < n; i++) p[i] = i;
+
+    sort(edges.begin(), edges.end(),
+         [](Edge a, Edge b) { return a.w < b.w; });
+
+    int total = 0, count = 0;
+
+    for (auto e : edges) {
+        int a = e.u, b = e.v;
+
+        while (p[a] != a) a = p[a];
+        while (p[b] != b) b = p[b];
+
+        if (a != b) {
+            p[a] = b;
+            total += e.w;
+            count++;
+            cout << airport[e.u] << " - "
+                 << airport[e.v] << " : " << e.w << endl;
+        }
+    }
+
+    if (count != n - 1)
+        cout << "Network is disconnected\n";
+    else
+        cout << "Total Minimum Cost: " << total << endl;
+}
+
+int main() {
+    int n, m;
+    cout << "Enter number of airports: ";
+    cin >> n;
+
+    airport.resize(n);
+    adj.resize(n);
+
+    cout << "Enter airport names:\n";
+    for (int i = 0; i < n; i++)
+        cin >> airport[i];
+
+    cout << "Enter number of flights: ";
+    cin >> m;
+
+    cout << "Enter connections (u v cost):\n";
+    for (int i = 0; i < m; i++) {
+        int u, v, w;
+        cin >> u >> v >> w;
+        adj[u].push_back({v, w});
+        adj[v].push_back({u, w});
+        edges.push_back({u, v, w});
+    }
+
+    int ch, s;
+    do {
+        cout << "\n1.BFS\n2.DFS\n3.Dijkstra";
+        cout << "\n4.Prim\n5.Kruskal\n0.Exit\n";
+        cin >> ch;
+
+        switch (ch) {
+        case 1:
+            cout << "Starting airport index: ";
+            cin >> s;
+            BFS(s);
+            break;
+
+        case 2: {
+            cout << "Starting airport index: ";
+            cin >> s;
+            vector<bool> vis(n, false);
+            cout << "DFS: ";
+            DFS(s, vis);
+            cout << endl;
+            break;
+        }
+
+        case 3:
+            cout << "Source airport index: ";
+            cin >> s;
+            dijkstra(s);
+            break;
+
+        case 4:
+            prim();
+            break;
+
+        case 5:
+            kruskal();
+            break;
+        }
+    } while (ch != 0);
+
+    return 0;
+}
