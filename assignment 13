@@ -1,0 +1,161 @@
+
+#include <iostream>
+#include <vector>
+#include <queue>
+#include <algorithm>
+using namespace std;
+
+struct Edge {
+    int u, v, w;
+};
+
+vector<vector<pair<int,int>>> adj;
+vector<string> city;
+vector<Edge> edges;
+
+void BFS(int s) {
+    vector<bool> vis(city.size(), false);
+    queue<int> q;
+    q.push(s);
+    vis[s] = true;
+
+    cout << "BFS: ";
+    while (!q.empty()) {
+        int u = q.front();
+        q.pop();
+        cout << city[u] << " ";
+
+        for (auto x : adj[u]) {
+            if (!vis[x.first]) {
+                vis[x.first] = true;
+                q.push(x.first);
+            }
+        }
+    }
+    cout << endl;
+}
+
+void DFS(int u, vector<bool>& vis) {
+    vis[u] = true;
+    cout << city[u] << " ";
+
+    for (auto x : adj[u])
+        if (!vis[x.first])
+            DFS(x.first, vis);
+}
+
+void dijkstra(int s) {
+    int n = city.size();
+    vector<int> dist(n, 999999);
+    priority_queue<pair<int,int>,
+        vector<pair<int,int>>,
+        greater<pair<int,int>>> pq;
+
+    dist[s] = 0;
+    pq.push({0, s});
+
+    while (!pq.empty()) {
+        int u = pq.top().second;
+        pq.pop();
+
+        for (auto x : adj[u]) {
+            int v = x.first, w = x.second;
+            if (dist[u] + w < dist[v]) {
+                dist[v] = dist[u] + w;
+                pq.push({dist[v], v});
+            }
+        }
+    }
+
+    cout << "Shortest distances:\n";
+    for (int i = 0; i < n; i++)
+        cout << city[i] << " : " << dist[i] << endl;
+}
+
+void MST() {
+    sort(edges.begin(), edges.end(),
+         [](Edge a, Edge b) { return a.w < b.w; });
+
+    vector<int> p(city.size());
+    for (int i = 0; i < p.size(); i++) p[i] = i;
+
+    int total = 0;
+    cout << "Minimum Cost Road Network:\n";
+
+    for (auto e : edges) {
+        int a = e.u, b = e.v;
+
+        while (p[a] != a) a = p[a];
+        while (p[b] != b) b = p[b];
+
+        if (a != b) {
+            p[a] = b;
+            total += e.w;
+            cout << city[e.u] << " - "
+                 << city[e.v] << " : " << e.w << endl;
+        }
+    }
+    cout << "Total Cost = " << total << endl;
+}
+
+int main() {
+    int n, m;
+    cout << "Enter number of cities: ";
+    cin >> n;
+
+    city.resize(n);
+    adj.resize(n);
+
+    cout << "Enter city names:\n";
+    for (int i = 0; i < n; i++)
+        cin >> city[i];
+
+    cout << "Enter number of roads: ";
+    cin >> m;
+
+    cout << "Enter road connections (u v cost):\n";
+    for (int i = 0; i < m; i++) {
+        int u, v, w;
+        cin >> u >> v >> w;
+        adj[u].push_back({v, w});
+        adj[v].push_back({u, w});
+        edges.push_back({u, v, w});
+    }
+
+    int ch, s;
+    do {
+        cout << "\n1.BFS\n2.DFS\n3.Dijkstra";
+        cout << "\n4.Kruskal MST\n0.Exit\n";
+        cin >> ch;
+
+        switch (ch) {
+        case 1:
+            cout << "Starting city index: ";
+            cin >> s;
+            BFS(s);
+            break;
+
+        case 2: {
+            cout << "Starting city index: ";
+            cin >> s;
+            vector<bool> vis(n, false);
+            cout << "DFS: ";
+            DFS(s, vis);
+            cout << endl;
+            break;
+        }
+
+        case 3:
+            cout << "Source city index: ";
+            cin >> s;
+            dijkstra(s);
+            break;
+
+        case 4:
+            MST();
+            break;
+        }
+    } while (ch != 0);
+
+    return 0;
+}
